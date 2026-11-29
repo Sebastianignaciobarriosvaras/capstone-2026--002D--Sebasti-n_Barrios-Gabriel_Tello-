@@ -44,21 +44,25 @@ export default function Login({ setUsuario }) {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#0D0D0D'
-    }}>
       <div style={{
-        backgroundColor: '#121212',
-        border: '1px solid #27272A',
-        borderRadius: '8px',
-        padding: '32px',
-        width: '380px',
-        color: '#FFFFFF'
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#0D0D0D',
+        padding: '16px',
+        boxSizing: 'border-box'
       }}>
+        <div style={{
+          backgroundColor: '#121212',
+          border: '1px solid #27272A',
+          borderRadius: '8px',
+          padding: '32px 24px',
+          width: '100%',
+          maxWidth: '380px',
+          boxSizing: 'border-box',
+          color: '#FFFFFF'
+        }}>
         {/* ENCABEZADO CON LOGO DE LA EMPRESA */}
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <img 

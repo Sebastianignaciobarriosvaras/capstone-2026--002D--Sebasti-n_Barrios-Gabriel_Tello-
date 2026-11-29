@@ -1,26 +1,98 @@
-* {
+:root {
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font-family: var(--sans);
+  line-height: 1.45;
+  letter-spacing: 0.18px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
-html,
-body {
+html, body, #root {
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100vh;
-  background-color: #F8FAFC;
-  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  max-width: 100vw;
   overflow-x: hidden;
+  font-family: var(--sans);
 }
 
-#root {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  min-height: 100vh;
+/* Estructura responsiva del Layout */
+.layout-sidebar {
+  width: 220px;
+  min-width: 220px;
+  background-color: #0D0D0D;
+  color: #FFFFFF;
   display: flex;
   flex-direction: column;
-  text-align: left;
+  justify-content: space-between;
+  padding: 20px 12px;
+  transition: transform 0.25s ease-in-out;
+  z-index: 1000;
+}
+
+.btn-menu-movil {
+  display: none;
+  background: none;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 18px;
+  cursor: pointer;
+  color: #0F172A;
+  margin-right: 12px;
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+/* Reglas para tablets y celulares (menos de 768px) */
+@media (max-width: 768px) {
+  .layout-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+  }
+
+  .layout-sidebar.abierto {
+    transform: translateX(0);
+  }
+
+  .btn-menu-movil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-overlay.visible {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+  }
+
+  .layout-header-titulo {
+    font-size: 14px !important;
+  }
+
+  .layout-main {
+    padding: 12px !important;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
 }

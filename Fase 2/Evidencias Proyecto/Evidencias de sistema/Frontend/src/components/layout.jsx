@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 export default function Layout({ children, usuario, cerrarSesion }) {
   const location = useLocation();
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   // Menú dinámico:
   // - Home, Dashboard, Movimientos, Flujo de Caja, Proyectos y Excel visibles para todos
   // - Carga Masiva y Proyecciones visibles SOLO para el rol Administrador
-  const esAdmin = usuario?.rol?.toLowerCase() === 'administrador';
+  const emailUsuario = usuario?.email ? String(usuario.email).trim().toLowerCase() : '';
+  const esAdmin = emailUsuario.endsWith('@zoron.cl');
 
   const menuItems = [
     { path: '/', label: ' Inicio (Home)' },
@@ -25,19 +27,20 @@ export default function Layout({ children, usuario, cerrarSesion }) {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', width: '100%', backgroundColor: '#F8FAFC', margin: 0, padding: 0, boxSizing: 'border-box' }}>
       
-      {/* SIDEBAR LATERAL */}
-      <aside style={{ 
-        width: '240px', 
-        minWidth: '240px', 
-        backgroundColor: '#0D0D0D', 
-        color: 'white', 
-        display: 'flex', 
-        flexDirection: 'column', 
-        justifyContent: 'space-between', 
-        padding: '20px 14px',
-        boxSizing: 'border-box',
-        borderRight: '1px solid #1E293B'
-      }}>
+      {/* FONDO OSCURO AL ABRIR EL MENÚ EN MÓVIL */}
+      <div
+        className={`sidebar-overlay ${menuAbierto ? 'visible' : ''}`}
+        onClick={() => setMenuAbierto(false)}
+      />
+
+      {/* SIDEBAR LATERAL RESPONSIVO */}
+      <aside
+        className={`layout-sidebar ${menuAbierto ? 'abierto' : ''}`}
+        style={{
+          boxSizing: 'border-box',
+          borderRight: '1px solid #1E293B'
+        }}
+      >
         <div>
           {/* ENCABEZADO CON MARCA */}
           <div style={{ 
@@ -73,6 +76,7 @@ export default function Layout({ children, usuario, cerrarSesion }) {
                 <Link
                   key={item.path}
                   to={item.path}
+                  onClick={() => setMenuAbierto(false)}
                   style={{
                     display: 'block',
                     padding: '10px 14px',
@@ -100,7 +104,7 @@ export default function Layout({ children, usuario, cerrarSesion }) {
           <div style={{ fontSize: '11px', color: '#FFCC00', textTransform: 'capitalize', marginTop: '2px' }}>
             Rol: {usuario?.rol || 'Sin rol'}
           </div>
-          <div style={{ fontSize: '11px', color: '#A1A1AA', marginBottom: '10px' }}>
+          <div style={{ fontSize: '11px', color: '#A1A1AA', marginBottom: '10px', wordBreak: 'break-all' }}>
             {usuario?.email}
           </div>
 
@@ -125,20 +129,24 @@ export default function Layout({ children, usuario, cerrarSesion }) {
       </aside>
 
       {/* ÁREA DE CONTENIDO */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, boxSizing: 'border-box' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
         
         {/* Navbar Superior */}
-        <header style={{ height: '56px', backgroundColor: '#FFFFFF', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', boxSizing: 'border-box' }}>
-          <h4 style={{ margin: 0, color: '#334155', fontWeight: '500' }}>
+        <header style={{ height: '56px', backgroundColor: '#FFFFFF', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', padding: '0 20px', boxSizing: 'border-box' }}>
+          <button
+            className="btn-menu-movil"
+            onClick={() => setMenuAbierto(!menuAbierto)}
+            aria-label="Abrir menú"
+          >
+            ☰
+          </button>
+          <h4 className="layout-header-titulo" style={{ margin: 0, color: '#334155', fontWeight: '500', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             Plataforma de Control de Gestión y Finanzas
           </h4>
-          <span style={{ fontSize: '12px', padding: '4px 8px', borderRadius: '4px', backgroundColor: '#E0F2FE', color: '#0369A1', fontWeight: 'bold' }}>
-            Entorno Local
-          </span>
         </header>
 
         {/* Contenido principal */}
-        <main style={{ flex: 1, padding: '24px', overflowY: 'auto', boxSizing: 'border-box' }}>
+        <main className="layout-main" style={{ flex: 1, padding: '24px', overflowY: 'auto', overflowX: 'auto', boxSizing: 'border-box' }}>
           {children}
         </main>
       </div>

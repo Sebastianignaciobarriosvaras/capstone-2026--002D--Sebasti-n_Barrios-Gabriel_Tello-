@@ -46,7 +46,8 @@ export default function App() {
   }
 
   // Normalizar el rol del usuario ignorando mayúsculas/minúsculas y espacios[cite: 22]
-  const rolUsuario = usuario?.rol ? String(usuario.rol).trim().toLowerCase() : '';
+  const emailUsuario = usuario?.email ? String(usuario.email).trim().toLowerCase() : '';
+  const esAdmin = emailUsuario.endsWith('@zoron.cl');
 
   return (
     <BrowserRouter>
@@ -61,14 +62,14 @@ export default function App() {
           <Route path="/proyectos" element={<Proyectos />} />
           <Route path="/excel" element={<RealtimeExcel />} />
           
-          {/* RUTAS PROTEGIDAS SOLO PARA ADMINISTRADOR[cite: 22] */}
+          {/* RUTAS PROTEGIDAS SOLO PARA ADMINISTRADOR (@zoron.cl) */}
           <Route 
             path="/carga-masiva" 
-            element={rolUsuario === 'administrador' ? <CargaMasivaPage /> : <Navigate to="/" replace />} 
+            element={esAdmin ? <CargaMasivaPage /> : <Navigate to="/" replace />} 
           />
           <Route 
             path="/proyecciones" 
-            element={rolUsuario === 'administrador' ? <Proyecciones /> : <Navigate to="/" replace />} 
+            element={esAdmin ? <Proyecciones /> : <Navigate to="/" replace />} 
           />
 
           {/* RUTA COMODÍN PARA REDIRIGIR RUTAS INEXISTENTES */}
