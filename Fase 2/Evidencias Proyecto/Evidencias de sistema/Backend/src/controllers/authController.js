@@ -16,8 +16,18 @@ const login = async (req, res) => {
       });
     }
 
-    // Excluir el campo password antes de responder al Frontend
-    const { password: _, ...usuarioSeguro } = usuario;
+    // Excluir el campo password y asegurar el rol según el dominio corporativo
+    const { password: _, ...usuarioSinPassword } = usuario;
+    const emailNormalizado = String(usuarioSinPassword.email || email).trim().toLowerCase();
+    const rolCorrecto = emailNormalizado.endsWith('@zoron.cl')
+      ? 'administrador'
+      : 'colaborador';
+
+    const usuarioSeguro = {
+      ...usuarioSinPassword,
+      email: emailNormalizado,
+      rol: rolCorrecto
+    };
 
     return res.status(200).json({
       mensaje: 'Inicio de sesión exitoso',
