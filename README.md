@@ -19,17 +19,19 @@ Repositorio del proyecto **ATP Capstone 2026 -- 002D**, desarrollado en el marco
 
 **ZORON** es una plataforma interna desarrollada para **ZORON E.I.R.L.**, empresa dedicada a la consultoría en sostenibilidad y cambio climático. Su objetivo es fortalecer la gestión y organización de la información empresarial mediante herramientas que permitan sistematizar procesos internos, centralizar registros y facilitar el análisis de información para la toma de decisiones.
 
-La solución está orientada a los colaboradores y al equipo administrativo de la empresa. Integra funcionalidades de acceso restringido, gestión de movimientos financieros, consulta de proyectos mediante navegación de detalle (*drill-down*), carga masiva de planillas Excel, dashboards de indicadores contables, simulación de proyecciones financieras en memoria y una **suite completa de pruebas automatizadas (unitarias, integración, rendimiento y seguridad)**.
+La solución está orientada a los colaboradores y al equipo administrativo de la empresa. Integra autenticación corporativa con control de acceso basado en roles según dominio (`@zoron.cl` y `@teamzoron.cl`), interfaz responsiva adaptable a escritorio y dispositivos móviles, gestión de movimientos financieros, consulta de proyectos mediante navegación de detalle (*drill-down*), sincronización con Google Sheets, carga masiva de planillas Excel, dashboards de indicadores contables, simulación de proyecciones financieras en memoria y una **suite completa de pruebas automatizadas (unitarias, integración, rendimiento y seguridad)**.
 
 ### Funcionalidades principales
 
-- Acceso restringido y autenticación híbrida (cPanel IMAP/Shadow y PostgreSQL).
+- Autenticación híbrida (cPanel IMAP/Shadow y PostgreSQL) con control de acceso basado en roles por dominio (`@zoron.cl` con privilegios administrativos y `@teamzoron.cl` con vista operativa).
+- Interfaz web responsiva optimizada para navegación en escritorio y dispositivos móviles.
 - Registro, consulta, edición y eliminación de movimientos financieros.
-- Visualización de proyectos y navegación hacia su información detallada.
-- Carga masiva de movimientos desde archivos Excel (hasta 50 MB).
+- Visualización de proyectos y navegación hacia su información detallada (*drill-down*).
+- Sincronización de datos con **Google Sheets API** y vista integrada de planilla en tiempo real.
+- Carga masiva de movimientos desde archivos Excel (hasta 50 MB) exclusiva para perfil administrativo.
 - Procesamiento y normalización de montos en pesos chilenos (CLP) y fechas.
 - Dashboards interactivos con indicadores contables y financieros.
-- Simulación de proyecciones financieras sin modificar los registros persistidos.
+- Simulación de proyecciones financieras en memoria sin modificar los registros persistidos.
 - Documentación interactiva de los servicios del backend mediante Swagger UI (`/api-docs`).
 - **Suite de QA y CI:** 43 casos de prueba automatizados (Jest y Supertest) con Integración Continua en GitHub Actions.
 
@@ -38,17 +40,18 @@ La solución está orientada a los colaboradores y al equipo administrativo de l
 ## 2. Tecnologías y herramientas
 
 ### Frontend
-- **React:** Construcción de la interfaz mediante componentes reutilizables y gestión del estado.
+- **React:** Construcción de la interfaz mediante componentes reutilizables, diseño responsivo y gestión del estado.
 - **Vite:** Herramienta de desarrollo y compilación del frontend.
-- **React Router DOM:** Navegación entre los módulos de la plataforma.
+- **React Router DOM:** Navegación entre los módulos y protección de rutas según rol de usuario.
 - **Chart.js y react-chartjs-2:** Visualización de gráficos de indicadores financieros.
 - **SheetJS (xlsx):** Lectura y procesamiento de archivos Excel desde el navegador.
 - **Axios:** Comunicación HTTP con la API REST del backend.
 
 ### Backend
-- **Node.js:** Entorno de ejecución de JavaScript del lado del servidor.
-- **Express:** Framework para implementar rutas, controladores y middlewares de la API REST.
+- **Node.js:** Entorno de ejecución de JavaScript del lado del servidor (configurado con resolución DNS `ipv4first` para estabilidad con APIs externas).
+- **Express:** Framework para implementar rutas, controladores, validación de roles y middlewares de la API REST.
 - **pg (node-postgres):** Conexión y administración de consultas y transacciones con PostgreSQL.
+- **Google Sheets API:** Extracción y sincronización de registros operativos desde Google Drive.
 - **CORS:** Configuración estricta del acceso entre orígenes (`teamzoron.cl` y `zoron.cl`).
 - **dotenv:** Lectura de variables de entorno y configuración sensible.
 - **Swagger UI Express:** Publicación de la documentación interactiva de la API.
@@ -66,36 +69,37 @@ La solución está orientada a los colaboradores y al equipo administrativo de l
 ### Desarrollo y gestión
 - **npm / npx:** Administración de dependencias.
 - **Git / GitHub:** Control de versiones y CI/CD.
-- **Trello:** Organización de tareas mediante Kanban.
+- **Trello (Metodología Kanban):** Organización y seguimiento continuo de tareas.
 
 ---
 
 ## 3. Arquitectura del sistema
 
-La solución utiliza una arquitectura de tres capas. El frontend consume los servicios REST expuestos por el backend, mientras que este administra la comunicación segura con PostgreSQL y el servicio de autenticación corporativa.
+La solución utiliza una arquitectura de tres capas. El frontend consume los servicios REST expuestos por el backend, mientras que este administra la validación de roles y la comunicación segura con PostgreSQL, Google Sheets API y el servicio de autenticación corporativa.
 
-``` text
+```text
 ┌──────────────────────────────┐
 │      Cliente / Navegador     │
+│    (Escritorio y Móvil)      │
 └──────────────┬───────────────┘
                │
                ▼
 ┌──────────────────────────────┐
 │   Frontend: React + Vite     │
-│     Chart.js / Axios         │
+│  Chart.js / Axios / RBAC     │
 └──────────────┬───────────────┘
                │ HTTP / API REST
                ▼
 ┌──────────────────────────────┐
 │  Backend: Node.js/Express    │
-│    Rutas y controladores     │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│          PostgreSQL          │
-│         Base de datos        │
-└──────────────────────────────┘
+│ Rutas, Controladores y Auth  │
+└──────┬───────────────┬───────┘
+       │               │
+       ▼               ▼
+┌─────────────┐ ┌──────────────┐
+│ PostgreSQL  │ │Google Sheets │
+│Base de datos│ │     API      │
+└─────────────┘ └──────────────┘
 ```
 
 ---
@@ -114,7 +118,7 @@ Para ejecutar el proyecto localmente se requiere:
 
 ### Paso 1. Clonar el repositorio
 ```bash
-git clone https://github.com/Sebastianignaciobarriosvaras/capstone-2026--002D--Sebasti-n_Barrios-Gabriel_Tello-.git
+git clone [https://github.com/Sebastianignaciobarriosvaras/capstone-2026--002D--Sebasti-n_Barrios-Gabriel_Tello-.git](https://github.com/Sebastianignaciobarriosvaras/capstone-2026--002D--Sebasti-n_Barrios-Gabriel_Tello-.git)
 cd capstone-2026--002D--Sebasti-n_Barrios-Gabriel_Tello-
 ```
 
@@ -180,18 +184,19 @@ npm run test:coverage
 
 ## 7. Módulos de la plataforma
 
+- **Dashboard:** Visualización de indicadores contables y gráficos interactivos.
 - **Movimientos:** Gestión y conciliación de registros financieros.
 - **Proyectos:** Consulta y navegación con detalle (*drill-down*).
-- **Dashboard:** Visualización de indicadores contables y gráficos interactivos.
-- **Carga Masiva:** Importación y normalización desde planillas Excel (hasta 50 MB).
-- **Proyecciones:** Simulación de escenarios financieros en memoria.
+- **Excel en tiempo real:** Visualización directa y sincronizada de la planilla operativa.
+- **Carga Masiva:** Importación y normalización desde planillas Excel (hasta 50 MB, acceso exclusivo perfil `@zoron.cl`).
+- **Proyecciones:** Simulación de escenarios financieros en memoria (acceso exclusivo perfil `@zoron.cl`).
 
 ---
 
 ## 8. Integrantes y responsabilidades
 
-- **Sebastián Ignacio Barrios Varas:** Levantamiento de requerimientos, modelamiento BPMN, diseño de base de datos PostgreSQL y desarrollo frontend (React, Dashboard, Proyectos, Proyecciones, Carga Masiva).
-- **Gabriel Francisco Tello Fernández:** Estructuración de información, desarrollo backend (Node.js, Express, API REST), lógica de negocio, transacciones masivas, integración con PostgreSQL y automatización de la suite de pruebas (QA).
+- **Sebastián Ignacio Barrios Varas:** Levantamiento de requerimientos, modelamiento BPMN, diseño de base de datos PostgreSQL y desarrollo frontend (React, Dashboard, Proyectos, Proyecciones, Carga Masiva, diseño responsivo y control de vistas por rol).
+- **Gabriel Francisco Tello Fernández:** Estructuración de información, desarrollo backend (Node.js, Express, API REST, control de acceso por dominio), lógica de negocio, transacciones masivas, integración con PostgreSQL y Google Sheets API, y automatización de la suite de pruebas (QA).
 
 ---
 
